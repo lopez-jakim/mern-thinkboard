@@ -1,22 +1,31 @@
-import mongoose from "mongoose";
+import { DataTypes } from "sequelize";
+import { sequelize } from "../config/db.js";
 
-// 1st step: You need to create a schema
-// 2nd step: You would create a model based off of that schema
+// 1- create a schema
+// 2- model based off of that schema
 
-const noteSchema = new mongoose.Schema(
+const note = sequelize.define(
+  "Note",
   {
+    id: {
+      primaryKey: true,
+      type: DataTypes.INTEGER,
+      autoIncrement: true,
+      allowNull: false, // Required field
+    },
     title: {
-      type: String,
-      required: true,
+      type: DataTypes.STRING,
+      allowNull: false, // Required field
     },
     content: {
-      type: String,
-      required: true,
+      type: DataTypes.STRING,
+      allowNull: false, // Required field
     },
   },
-  { timestamps: true } // createdAt, updatedAt
+  {
+    tableName: process.env.TABLE_NAME,
+    timestamps: true, // createdAt, updatedAt
+  }
 );
 
-const Note = mongoose.model("Note", noteSchema);
-
-export default Note;
+export default note;
