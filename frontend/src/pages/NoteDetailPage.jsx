@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
-import api from "../lib/axios";
+import api from "../lib/api";
 import toast from "react-hot-toast";
 import { ArrowLeftIcon, LoaderIcon, Trash2Icon } from "lucide-react";
 
@@ -16,21 +16,37 @@ const NoteDetailPage = () => {
 
   useEffect(() => {
     const fetchNote = async () => {
+      // Validate ID before making API call
+      if (!id || id === 'undefined') {
+        toast.error("Invalid note ID");
+        setLoading(false);
+        navigate("/");
+        return;
+      }
+
       try {
-        const res = await api.get(`/notes/${id}`);
-        setNote(res.data);
+        // Fetch API returns data directly (no .data property needed)
+        const data = await api.get(`/notes/${id}`);
+        setNote(data);
       } catch (error) {
         console.log("Error in fetching note", error);
         toast.error("Failed to fetch the note");
+        setLoading(false);
+        navigate("/");
       } finally {
         setLoading(false);
       }
     };
 
     fetchNote();
-  }, [id]);
+  }, [id, navigate]);
 
   const handleDelete = async () => {
+    if (!id || id === 'undefined') {
+      toast.error("Invalid note ID");
+      return;
+    }
+
     if (!window.confirm("Are you sure you want to delete this note?")) return;
 
     try {
@@ -44,8 +60,13 @@ const NoteDetailPage = () => {
   };
 
   const handleSave = async () => {
-    if (!note.title.trim() || !note.content.trim()) {
+    if (!note || !note.title.trim() || !note.content.trim()) {
       toast.error("Please add a title or content");
+      return;
+    }
+
+    if (!id || id === 'undefined') {
+      toast.error("Invalid note ID");
       return;
     }
 
@@ -67,6 +88,25 @@ const NoteDetailPage = () => {
     return (
       <div className="min-h-screen bg-base-200 flex items-center justify-center">
         <LoaderIcon className="animate-spin size-10" />
+      </div>
+    );
+  }
+
+  // Add null check for note - prevent rendering if note is not loaded
+  if (!note) {
+    return (
+      <div className="min-h-screen bg-base-200">
+        <div className="container mx-auto px-4 py-8">
+          <div className="max-w-2xl mx-auto">
+            <div className="alert alert-error">
+              <span>Note not found or failed to load.</span>
+            </div>
+            <Link to="/" className="btn btn-primary mt-4">
+              <ArrowLeftIcon className="h-5 w-5" />
+              Back to Notes
+            </Link>
+          </div>
+        </div>
       </div>
     );
   }
