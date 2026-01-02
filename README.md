@@ -1,45 +1,34 @@
-<h1 align="center">📝 MERN Stack Note Taking App ✨</h1>
+## Credits
 
-![Demo App](/frontend/public/screenshot-for-readme.png)
+This project is based on the tutorial by [freeCodeCamp.org](https://www.youtube.com/@freecodecamp). All steps were followed from their video: [Build a MERN Stack App](https://www.youtube.com/watch?v=F9gB5b4jgOI).
 
-Highlights:
+Original repository: [burakorkmez/mern-thinkboard](https://github.com/burakorkmez/mern-thinkboard.git)
 
-- 🧱 Full-Stack App Built with the MERN Stack (MongoDB, Express, React, Node)
-- ✨ Create, Update, and Delete Notes with Title & Description
-- 🛠️ Build and Test a Fully Functional REST API
-- ⚙️ Rate Limiting with Upstash Redis — a Real-World Concept Explained Simply
-- 🚀 Completely Responsive UI
-- 🌐 Explore HTTP Methods, Status Codes & SQL vs NoSQL
-- 📦 Deployment Guide Included — Add the Live App to Your Resume
-- 📚 Designed for Absolute Beginners
+## Summary of Changes
 
----
+### 1. Replaced Axios with Fetch API
+- Created a new `api.js` utility to replace Axios.
+- Implemented methods for `GET`, `POST`, `PUT`, and `DELETE` requests.
+- Simplified error handling and response parsing.
+- Removed Axios dependencies and updated all frontend files to use `fetch`.
 
-## 🧪 .env Setup
+### 2. Frontend Fixes
+- **`NoteCard.jsx`**:
+  - Replaced `note._id` with `note.id` to match MySQL's primary key convention.
+  - Updated delete functionality to handle IDs correctly.
+- **`NoteDetailPage.jsx`**:
+  - Added validation for `id` before making API calls.
+  - Added error handling for undefined or invalid `id`.
+  - Prevented crashes by adding null checks for `note`.
+  - Enhanced error messages and added fallback UI for missing notes.
 
-### Backend (`/backend`)
+### 3. Backend Fixes
+- **`notesController.js`**:
+  - Added validation for `id` in `getNoteById`, `updateNote`, and `deleteNote`.
+  - Ensured proper HTTP status codes are returned (400 for invalid ID, 404 for not found, 500 for server errors).
 
-```
-MONGO_URI=<your_mongo_uri>
-
-UPSTASH_REDIS_REST_URL=<your_redis_rest_url>
-UPSTASH_REDIS_REST_TOKEN=<your_redis_rest_token>
-
-NODE_ENV=development
-```
-
-## 🔧 Run the Backend
-
-```
-cd backend
-npm install
-npm run dev
-```
-
-## 💻 Run the Frontend
-
-```
-cd frontend
-npm install
-npm run dev
-```
+### 4. Error Handling Improvements
+- Validated `id` before API calls to prevent `undefined` errors.
+- Displayed user-friendly error messages via toast notifications.
+- Added automatic navigation to the home page on critical errors.
+- Backend now validates IDs and handles invalid requests gracefully.

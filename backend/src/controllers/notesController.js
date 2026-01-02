@@ -1,66 +1,100 @@
-import Note from "../models/Note.js";
+import note from "../models/Note.js";
 
-export async function getAllNotes(_, res) {
-  try {
-    const notes = await Note.find().sort({ createdAt: -1 }); // -1 will sort in desc. order (newest first)
-    res.status(200).json(notes);
-  } catch (error) {
-    console.error("Error in getAllNotes controller", error);
-    res.status(500).json({ message: "Internal server error" });
-  }
+export async function getAllNotes(request, response) {
+    try {
+        const notes = await note.findAll();
+        response.status(200).json(notes);
+    } catch(error) {
+        console.error("Error in getAllNotes controller", error);
+        response.status(500).json({message: "Internal server error!"});
+    }
 }
 
-export async function getNoteById(req, res) {
-  try {
-    const note = await Note.findById(req.params.id);
-    if (!note) return res.status(404).json({ message: "Note not found!" });
-    res.json(note);
-  } catch (error) {
-    console.error("Error in getNoteById controller", error);
-    res.status(500).json({ message: "Internal server error" });
-  }
+export async function getNoteById(request, response) {
+    try {
+        const { id } = request.params;
+        
+        // Validate ID is provided and is a valid integer
+        if (!id || isNaN(parseInt(id))) {
+            return response.status(400).json({message: "Invalid note ID"});
+        }
+
+        const getNoteById = await note.findByPk(id);
+
+        if(!getNoteById) {
+            return response.status(404).json({message: "Note not found!"});
+        }
+
+        response.json(getNoteById);
+    } catch(error) {
+        console.error("Error in getNoteById controller", error);
+        response.status(500).json({message: "Internal server error!"});
+    }
 }
 
-export async function createNote(req, res) {
-  try {
-    const { title, content } = req.body;
-    const note = new Note({ title, content });
+export async function createNote (request, response) {
+    try {
+        const {title, content} = request.body;
+        const newNote = await note.create({title, content});
 
-    const savedNote = await note.save();
-    res.status(201).json(savedNote);
-  } catch (error) {
-    console.error("Error in createNote controller", error);
-    res.status(500).json({ message: "Internal server error" });
-  }
+        response.status(201).json({message: "Note created successfully!", note: newNote});
+    } catch(error) {
+        console.error("Error in createNote controller", error);
+        response.status(500).json({message: "Internal server error!"});
+    }
 }
 
-export async function updateNote(req, res) {
-  try {
-    const { title, content } = req.body;
-    const updatedNote = await Note.findByIdAndUpdate(
-      req.params.id,
-      { title, content },
-      {
-        new: true,
-      }
-    );
+export async function updateNote (request, response) {
+    try {
+        const { id } = request.params;
+        const {title, content} = request.body;
+        
+        // Validate ID is provided and is a valid integer
+        if (!id || isNaN(parseInt(id))) {
+            return response.status(400).json({message: "Invalid note ID"});
+        }
+        
+        // Sequelize's update() method
+        const [updatedRows] = await note.update(
+            {title, content},
+            {where: {id}}
+        );
 
-    if (!updatedNote) return res.status(404).json({ message: "Note not found" });
+        if (!updatedRows) {
+            return response.status(404).json({message: "Note not found!"});
+        }
 
-    res.status(200).json(updatedNote);
-  } catch (error) {
-    console.error("Error in updateNote controller", error);
-    res.status(500).json({ message: "Internal server error" });
-  }
+        const updatedNote = await note.findByPk(id);
+
+        response.status(200).json({message: "Note updated successfully!", 
+            note: updatedNote
+        });
+    } catch(error) {
+        console.error("Error in updateNote controller", error);
+        response.status(500).json({message: "Internal server error!"});
+    }
 }
 
-export async function deleteNote(req, res) {
-  try {
-    const deletedNote = await Note.findByIdAndDelete(req.params.id);
-    if (!deletedNote) return res.status(404).json({ message: "Note not found" });
-    res.status(200).json({ message: "Note deleted successfully!" });
-  } catch (error) {
-    console.error("Error in deleteNote controller", error);
-    res.status(500).json({ message: "Internal server error" });
-  }
+export async function deleteNote (request, response) {
+    try {
+        const { id } = request.params;
+        
+        // Validate ID is provided and is a valid integer
+        if (!id || isNaN(parseInt(id))) {
+            return response.status(400).json({message: "Invalid note ID"});
+        }
+
+        const deletedNote = await note.destroy(
+            {where: {id}}
+        );
+
+        if(!deletedNote) {
+            return response.status(404).json({message: "Note not found!"});
+        }
+
+        response.status(200).json({message: "Note deleted successfully!"});
+    } catch(error) {
+        console.error("Error in deleteNote controller", error);
+        response.status(500).json({message: "Internal server error!"});
+    }
 }

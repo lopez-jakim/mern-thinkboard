@@ -2,7 +2,7 @@ import { useState } from "react";
 import Navbar from "../components/Navbar";
 import RateLimitedUI from "../components/RateLimitedUI";
 import { useEffect } from "react";
-import api from "../lib/axios";
+import api from "../lib/api";
 import toast from "react-hot-toast";
 import NoteCard from "../components/NoteCard";
 import NotesNotFound from "../components/NotesNotFound";
@@ -15,9 +15,10 @@ const HomePage = () => {
   useEffect(() => {
     const fetchNotes = async () => {
       try {
-        const res = await api.get("/notes");
-        console.log(res.data);
-        setNotes(res.data);
+        // Fetch API returns data directly (no .data property needed)
+        const data = await api.get("/notes");
+        console.log(data);
+        setNotes(data);
         setIsRateLimited(false);
       } catch (error) {
         console.log("Error fetching notes");
