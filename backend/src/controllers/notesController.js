@@ -12,7 +12,14 @@ export async function getAllNotes(request, response) {
 
 export async function getNoteById(request, response) {
     try {
-        const getNoteById = await note.findByPk(request.params.id);
+        const { id } = request.params;
+        
+        // Validate ID is provided and is a valid integer
+        if (!id || isNaN(parseInt(id))) {
+            return response.status(400).json({message: "Invalid note ID"});
+        }
+
+        const getNoteById = await note.findByPk(id);
 
         if(!getNoteById) {
             return response.status(404).json({message: "Note not found!"});
@@ -39,18 +46,25 @@ export async function createNote (request, response) {
 
 export async function updateNote (request, response) {
     try {
+        const { id } = request.params;
         const {title, content} = request.body;
+        
+        // Validate ID is provided and is a valid integer
+        if (!id || isNaN(parseInt(id))) {
+            return response.status(400).json({message: "Invalid note ID"});
+        }
+        
         // Sequelize's update() method
         const [updatedRows] = await note.update(
             {title, content},
-            {where: {id: request.params.id}}
+            {where: {id}}
         );
 
         if (!updatedRows) {
             return response.status(404).json({message: "Note not found!"});
         }
 
-        const updatedNote = await note.findByPk(request.params.id);
+        const updatedNote = await note.findByPk(id);
 
         response.status(200).json({message: "Note updated successfully!", 
             note: updatedNote
@@ -63,8 +77,15 @@ export async function updateNote (request, response) {
 
 export async function deleteNote (request, response) {
     try {
+        const { id } = request.params;
+        
+        // Validate ID is provided and is a valid integer
+        if (!id || isNaN(parseInt(id))) {
+            return response.status(400).json({message: "Invalid note ID"});
+        }
+
         const deletedNote = await note.destroy(
-            {where: {id: request.params.id}}
+            {where: {id}}
         );
 
         if(!deletedNote) {
