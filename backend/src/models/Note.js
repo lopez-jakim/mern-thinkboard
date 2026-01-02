@@ -15,11 +15,11 @@ const note = sequelize.define(
     },
     title: {
       type: DataTypes.STRING,
-      allowNull: false, // Required field
+      allowNull: true, // Required field
     },
     content: {
       type: DataTypes.STRING,
-      allowNull: false, // Required field
+      allowNull: true, // Required field
     },
   },
   {
